@@ -11,11 +11,9 @@
 <style>
   :root{
     --ink: #FFFFFF;
-    --ground: #002FA7;
-    --ground-deep: #00248A;
+    --ground: #000000;
     --muted: rgba(255,255,255,.62);
     --hairline: rgba(255,255,255,.22);
-    --accent: #D63C0E;
     --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
 
@@ -39,57 +37,14 @@
     gap: clamp(24px, 6vh, 64px);
   }
 
-  /* ---- tech menu (opens from the settled word) ---- */
-  .tech{ position: relative; display: inline-flex; align-items: center; align-self: center; }
-  .tech-btn{
-    display: inline-flex;
-    align-items: center;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    cursor: default;
+  /* ---- spin trigger ---- */
+  .tech{
+    display: inline-flex; align-self: center;
+    background: none; border: 0; padding: 0; margin: 0;
+    color: inherit; font: inherit; letter-spacing: inherit; text-align: left;
+    cursor: pointer;
   }
-  .tech-btn.is-ready{ cursor: pointer; }
-  .tech-btn:focus-visible{ outline: 2px solid var(--ink); outline-offset: 8px; }
-  .tech-caret{
-    flex: 0 0 auto;
-    width: .3em;
-    height: .3em;
-    margin-left: .12em;
-    overflow: visible;
-    color: var(--accent);
-    opacity: 0;
-    transform: translateY(-.08em);
-    transition: opacity .4s ease, transform .18s ease;
-  }
-  .tech-btn.is-ready .tech-caret{ opacity: 1; }
-  .tech-btn[aria-expanded="true"] .tech-caret{ transform: translateY(-.08em) rotate(180deg); }
-  .tech-menu{
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    z-index: 50;
-    min-width: min(100%, 360px);
-    padding: 6px 0;
-    list-style: none;
-    background: var(--accent);
-    box-shadow: 0 14px 40px rgba(0,0,0,.3);
-    font-size: clamp(16px, 1.8vw, 22px);
-    font-weight: 700;
-    letter-spacing: .01em;
-    line-height: 1.2;
-  }
-  .tech-menu a{
-    display: block;
-    padding: 12px 22px;
-    color: #fff;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .tech-menu a:hover, .tech-menu a:focus-visible{ background: var(--ground); outline: none; }
+  .tech:focus-visible{ outline: 2px solid var(--ink); outline-offset: 8px; }
 
   /* ---- hero ---- */
   main{
@@ -163,6 +118,8 @@
   .foot a:hover, .foot a:focus-visible{ color: var(--ink); }
   .foot-links{ display: flex; flex-wrap: wrap; gap: 12px 20px; }
 
+  .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
   @media (prefers-reduced-motion: reduce){
     .reel{ transition: none !important; filter: none !important; }
   }
@@ -173,14 +130,8 @@
 <div class="shell">
   <main>
     <h1 class="lockup" id="lockup">
-      <span class="fixed-word">JUSTOPEN.</span><span class="tech" id="tech"><button class="tech-btn" id="techBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="techMenu" aria-label="technologies, open Just Open sites menu" disabled><span class="slot" id="slot" aria-hidden="true"><span class="reel" id="reel"></span></span><svg class="tech-caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3 5 7.5 9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" vector-effect="non-scaling-stroke" style="stroke-width:max(2px,.06em)"/></svg></button><ul class="tech-menu" id="techMenu" hidden>
-        <li><a href="https://justopenarchitecture.com">Architecture</a></li>
-        <li><a href="https://staircode.app">Construction &amp; Building</a></li>
-        <li><a href="https://justopenarch.com">Design</a></li>
-        <li><a href="https://justopen.tech">Technologies</a></li>
-        <li><a href="https://veggie-spark.netlify.app">Veggie Spark</a></li>
-      </ul></span>
-      <span class="measure" id="measure">technologies</span>
+      <span class="fixed-word">JUSTOPEN.</span><button class="tech" id="tech" type="button" aria-label="Spin again"><span class="slot" id="slot" aria-hidden="true"><span class="reel" id="reel"></span></span></button><span class="visually-hidden" id="live" aria-live="polite"></span>
+      <span class="measure" id="measure"></span>
     </h1>
   </main>
 
@@ -190,7 +141,7 @@
       <a href="/about">About</a>
       <a href="/blog">Blog</a>
       <a href="/legal">Legal</a>
-      <a href="mailto:hello@justopen.tech">hello@justopen.tech</a>
+      <a href="mailto:yerbury@justopen.tech">yerbury@justopen.tech</a>
     </span>
   </footer>
 </div>
@@ -206,129 +157,110 @@
     "manufacturing","standards","drawings","systems","geometry","concrete",
     "timber","steel","glass","daylight","airflow","zoning","permits","models"
   ];
-  var FINAL = "technologies";
+  // the reel always comes to rest on one of these
+  var LANDINGS = [
+    "architecture","construction","design","technologies",
+    "veggies","urban planning","public realm","green building"
+  ];
+  var FIRST = "technologies";
 
+  var btn = document.getElementById("tech");
   var reel = document.getElementById("reel");
   var slot = document.getElementById("slot");
   var measure = document.getElementById("measure");
-
-  var LOOPS = 3;
-  var list = [];
-  for (var l = 0; l < LOOPS; l++){
-    var pool = WORDS.slice();
-    for (var i = pool.length - 1; i > 0; i--){
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-    }
-    list = list.concat(pool);
-  }
-  list.push(FINAL);
-
-  var frag = document.createDocumentFragment();
-  for (var k = 0; k < list.length; k++){
-    var s = document.createElement("span");
-    s.textContent = list[k];
-    frag.appendChild(s);
-  }
-  reel.appendChild(frag);
+  var live = document.getElementById("live");
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var stepH = 0, distance = 0, running = false, rafId = 0;
+  var current = null, list = [], stepH = 0, distance = 0, running = false, rafId = 0;
 
-  function sizeSlot(){
-    slot.style.width = Math.ceil(measure.getBoundingClientRect().width) + "px";
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function pickTarget(){
+    var options = LANDINGS.filter(function(w){ return w !== current; });
+    return options[Math.floor(Math.random() * options.length)];
+  }
+
+  function build(target, loops){
+    list = current ? [current] : [];
+    for (var l = 0; l < loops; l++) list = list.concat(shuffle(WORDS.slice()));
+    list.push(target);
+    reel.textContent = "";
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < list.length; k++){
+      var s = document.createElement("span");
+      s.textContent = list[k];
+      frag.appendChild(s);
+    }
+    reel.appendChild(frag);
+  }
+
+  function widthOf(word){
+    measure.textContent = word;
+    return Math.ceil(measure.getBoundingClientRect().width);
+  }
+
+  function sizeSlot(word, from){
+    var w = widthOf(word);
+    if (from) w = Math.max(w, widthOf(from));
+    slot.style.width = w + "px";
     stepH = reel.firstChild.getBoundingClientRect().height;
     distance = stepH * (list.length - 1);
   }
 
   function settle(){
+    if (current) slot.style.width = widthOf(current) + "px";
     reel.style.transform = "translate3d(0," + (-distance) + "px,0)";
     reel.style.filter = "none";
   }
 
-  // easeOutQuint: very fast at the start, long gentle glide into the last word
   function ease(t){ return 1 - Math.pow(1 - t, 5); }
 
-  function play(){
-    sizeSlot();
-    if (reduced){ settle(); ready(); return; }
+  function spin(target, loops, dur){
     if (running) return;
+    build(target, loops);
+    reel.style.transform = "translate3d(0,0,0)";
+    sizeSlot(target, current);
+    current = target;
+    live.textContent = "JUSTOPEN. " + target;
+    if (reduced){ settle(); return; }
     running = true;
-    var DUR = 3200;
-    var start = performance.now();
-    var prev = 0;
-
+    var start = performance.now(), prev = 0;
     function frame(now){
-      var t = Math.min((now - start) / DUR, 1);
-      var e = ease(t);
-      var y = e * distance;
-      var velocity = Math.abs(y - prev);
+      var t = Math.min((now - start) / dur, 1);
+      var y = ease(t) * distance;
+      var blur = Math.min(Math.abs(y - prev) * 0.09, 4.5);
       prev = y;
-      var blur = Math.min(velocity * 0.09, 4.5);
       reel.style.transform = "translate3d(0," + (-y) + "px,0)";
       reel.style.filter = blur > 0.25 ? "blur(" + blur.toFixed(2) + "px)" : "none";
       if (t < 1){ rafId = requestAnimationFrame(frame); }
-      else { settle(); running = false; ready(); }
+      else { settle(); running = false; }
     }
     rafId = requestAnimationFrame(frame);
   }
 
-  function relayout(){
-    cancelAnimationFrame(rafId);
-    running = false;
-    sizeSlot();
-    settle();
-    ready();
-  }
+  btn.addEventListener("click", function(){ spin(pickTarget(), 1, 2400); });
 
   var rt;
   window.addEventListener("resize", function(){
     clearTimeout(rt);
-    rt = setTimeout(relayout, 150);
+    rt = setTimeout(function(){
+      if (!current) return;
+      cancelAnimationFrame(rafId);
+      running = false;
+      sizeSlot(current);
+      settle();
+    }, 150);
   });
 
-  // ---- menu: only usable once the reel has settled on "technologies" ----
-  var tech = document.getElementById("tech");
-  var btn = document.getElementById("techBtn");
-  var menu = document.getElementById("techMenu");
-  var links = menu.querySelectorAll("a");
-
-  function ready(){ btn.disabled = false; btn.classList.add("is-ready"); }
-  function isOpen(){ return !menu.hidden; }
-  function open(){ menu.hidden = false; btn.setAttribute("aria-expanded", "true"); links[0].focus(); }
-  function close(returnFocus){
-    menu.hidden = true;
-    btn.setAttribute("aria-expanded", "false");
-    if (returnFocus) btn.focus();
-  }
-
-  btn.addEventListener("click", function(){
-    if (running) return;
-    isOpen() ? close(true) : open();
-  });
-  btn.addEventListener("keydown", function(e){
-    if (e.key === "ArrowDown" && !isOpen() && !running){ e.preventDefault(); open(); }
-  });
-  menu.addEventListener("keydown", function(e){
-    var i = Array.prototype.indexOf.call(links, document.activeElement);
-    if (e.key === "ArrowDown"){ links[Math.min(i + 1, links.length - 1)].focus(); }
-    else if (e.key === "ArrowUp"){ links[Math.max(i - 1, 0)].focus(); }
-    else if (e.key === "Escape"){ close(true); }
-    else if (e.key === "Tab"){ close(false); return; }
-    else return;
-    e.preventDefault();
-  });
-  document.addEventListener("mousedown", function(e){
-    if (isOpen() && !tech.contains(e.target)) close(false);
-  });
-
-  function boot(){ sizeSlot(); reel.style.transform = "translate3d(0,0,0)"; play(); }
-
-  if (document.fonts && document.fonts.ready){
-    document.fonts.ready.then(boot).catch(boot);
-  } else {
-    window.addEventListener("load", boot);
-  }
+  function boot(){ spin(FIRST, 3, 3200); }
+  if (document.fonts && document.fonts.ready){ document.fonts.ready.then(boot).catch(boot); }
+  else { window.addEventListener("load", boot); }
 })();
 </script>
 
