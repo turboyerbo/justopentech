@@ -3,6 +3,23 @@
   var KEY = "jo-visit-counted", seen = false;
   try { seen = localStorage.getItem(KEY) === "1"; } catch (e) {}
 
+  // Private owner link: #me=... skips this device, #home=... also skips this internet connection
+  function owner(){
+    var m = /^#(me|home)=([\w-]+)$/.exec(location.hash);
+    if (!m) return Promise.resolve();
+    history.replaceState(null, "", location.pathname);
+    return fetch("/api/visits", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ owner: m[2], home: m[1] === "home", counted: seen }) }).then(function(r){
+      if (r.ok) { seen = true; try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+      var note = document.createElement("div");
+      note.setAttribute("role", "status");
+      note.textContent = !r.ok ? "That link did not work." : m[1] === "home" ? "Done. This device and this internet connection will not be counted." : "Done. This device will not be counted.";
+      note.style.cssText = "position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#fff;color:#002FA7;padding:14px 20px;font:700 15px Arial,sans-serif;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.3)";
+      document.body.appendChild(note);
+      setTimeout(function(){ note.remove(); }, 8000);
+    });
+  }
+
   function count(){
     if (seen || navigator.webdriver) return Promise.resolve();
     return fetch("/api/visits", { method: "POST" }).then(function(r){
@@ -43,5 +60,5 @@
     });
   }
 
-  count().catch(function(){}).then(show).catch(function(){});
+  owner().catch(function(){}).then(count).catch(function(){}).then(show).catch(function(){});
 })();
