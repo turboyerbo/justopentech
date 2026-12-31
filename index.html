@@ -110,10 +110,6 @@
   .foot a:hover, .foot a:focus-visible{ color: var(--ink); }
 
   .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-
-  @media (prefers-reduced-motion: reduce){
-    .reel{ transition: none !important; filter: none !important; }
-  }
 </style>
 </head>
 <body>
@@ -153,7 +149,12 @@
   var live = document.getElementById("live");
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var current = null, list = [], stepH = 0, distance = 0, running = false, rafId = 0;
+  var current = null, list = [], stepH = 0, running = false, rafId = 0;
+
+  // Two rows are enough: the row leaving the frame and the row entering it.
+  // Only their text changes, so the frame itself never moves or resizes.
+  var rowA = document.createElement("span"), rowB = document.createElement("span");
+  reel.appendChild(rowA); reel.appendChild(rowB);
 
   function shuffle(a){
     for (var i = a.length - 1; i > 0; i--){
@@ -168,56 +169,54 @@
     return options[Math.floor(Math.random() * options.length)];
   }
 
-  function build(target, loops){
-    list = current ? [current] : [];
-    for (var l = 0; l < loops; l++) list = list.concat(shuffle(WORDS.slice()));
-    list.push(target);
-    reel.textContent = "";
-    var frag = document.createDocumentFragment();
-    for (var k = 0; k < list.length; k++){
-      var s = document.createElement("span");
-      s.textContent = list[k];
-      frag.appendChild(s);
-    }
-    reel.appendChild(frag);
+  // every word once, in a fresh order, then the landing word
+  function build(target){
+    var run = shuffle(WORDS.filter(function(w){ return w !== target && w !== current; }));
+    list = (current ? [current] : []).concat(run, [target]);
   }
 
-  function measureReel(){
-    stepH = reel.firstChild.getBoundingClientRect().height;
-    distance = stepH * (list.length - 1);
+  function measureRow(){ stepH = rowA.getBoundingClientRect().height; }
+
+  function show(pos){
+    var i = Math.min(Math.floor(pos), list.length - 1);
+    var a = list[i], b = list[i + 1] || "";
+    if (rowA.textContent !== a) rowA.textContent = a;
+    if (rowB.textContent !== b) rowB.textContent = b;
+    // with reduced motion the words change in place instead of sliding
+    var y = reduced ? 0 : (pos - i) * stepH;
+    reel.style.transform = "translate3d(0," + (-y) + "px,0)";
   }
 
   function settle(){
-    reel.style.transform = "translate3d(0," + (-distance) + "px,0)";
+    show(list.length - 1);
     reel.style.filter = "none";
+    running = false;
   }
 
-  function ease(t){ return 1 - Math.pow(1 - t, 5); }
+  function ease(t){ return 1 - Math.pow(1 - t, 3); }
 
-  function spin(target, loops, dur){
+  function spin(target, dur){
     if (running) return;
-    build(target, loops);
-    reel.style.transform = "translate3d(0,0,0)";
-    measureReel();
+    build(target);
     current = target;
     live.textContent = "JUSTOPEN. " + target;
-    if (reduced){ settle(); return; }
+    measureRow();
     running = true;
-    var start = performance.now(), prev = 0;
+    var start = performance.now(), prev = 0, last = list.length - 1;
     function frame(now){
-      var t = Math.min((now - start) / dur, 1);
-      var y = ease(t) * distance;
-      var blur = Math.min(Math.abs(y - prev) * 0.09, 4.5);
-      prev = y;
-      reel.style.transform = "translate3d(0," + (-y) + "px,0)";
+      var t = Math.max(0, Math.min((now - start) / dur, 1));
+      var pos = ease(t) * last;
+      var blur = reduced ? 0 : Math.min((pos - prev) * 2, 2);
+      prev = pos;
+      show(pos);
       reel.style.filter = blur > 0.25 ? "blur(" + blur.toFixed(2) + "px)" : "none";
       if (t < 1){ rafId = requestAnimationFrame(frame); }
-      else { settle(); running = false; }
+      else { settle(); }
     }
     rafId = requestAnimationFrame(frame);
   }
 
-  btn.addEventListener("click", function(){ spin(pickTarget(), 1, 2400); });
+  btn.addEventListener("click", function(){ spin(pickTarget(), 3200); });
 
   // ignore height-only changes (a phone's address bar hiding) so a spin is not cut short
   var rt, lastW = window.innerWidth;
@@ -228,13 +227,12 @@
     rt = setTimeout(function(){
       if (!current) return;
       cancelAnimationFrame(rafId);
-      running = false;
-      measureReel();
+      measureRow();
       settle();
     }, 150);
   });
 
-  function boot(){ spin(FIRST, 3, 3200); }
+  function boot(){ spin(FIRST, 3600); }
   if (document.fonts && document.fonts.ready){ document.fonts.ready.then(boot).catch(boot); }
   else { window.addEventListener("load", boot); }
 })();
