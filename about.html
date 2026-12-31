@@ -51,10 +51,16 @@
     footer { background: #001e6e; color: rgba(255,255,255,0.55); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 1.6rem 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
     footer a { color: rgba(255,255,255,0.55); text-decoration: none; transition: color 0.15s; }
     footer a:hover { color: #fff; }
-    .foot-left { position: relative; display: flex; align-items: center; gap: 1.2rem; }
-    #visits { font: inherit; letter-spacing: inherit; color: #fff; background: none; border: 0; padding: 0.3rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.3em; }
+    .foot-left { display: flex; align-items: center; gap: 1.2rem; }
+    #visitBox { position: relative; }
+    #visits { font: inherit; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; color: #fff; background: none; border: 0; padding: 0.3rem 0; cursor: pointer; }
     #visits:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
-    #visitCountries { position: absolute; left: 0; bottom: calc(100% + 0.6rem); min-width: 190px; max-height: 50vh; overflow-y: auto; list-style: none; background: #fff; color: #002FA7; padding: 0.8rem 1.1rem; line-height: 2; box-shadow: 0 8px 32px rgba(0,0,0,0.18); z-index: 50; }
+    #visitPanel { position: absolute; left: 0; bottom: 100%; padding-bottom: 0.6rem; z-index: 50; }
+    .visit-card { width: 230px; background: #fff; color: #002FA7; padding: 1rem 1.1rem; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+    #visitCountries { list-style: none; max-height: 40vh; overflow-y: auto; }
+    #visitCountries li { display: flex; align-items: center; gap: 0.8rem; padding: 0.3rem 0; font-size: 0.8rem; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+    #visitCountries img { display: block; border: 1px solid #e4e8f5; }
+    .visit-card p { font-size: 0.68rem; line-height: 1.5; letter-spacing: 0; text-transform: none; color: #4a5a8a; margin: 0.7rem 0 0; }
     [hidden] { display: none !important; }
     .footer-links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
   </style>
@@ -157,8 +163,15 @@
 
   <footer>
     <div class="foot-left">
-      <button id="visits" type="button" title="Visitors" aria-expanded="false" aria-controls="visitCountries" hidden></button>
-      <ul id="visitCountries" aria-label="Countries that have visited" hidden></ul>
+      <div id="visitBox" hidden>
+        <button id="visits" type="button" aria-expanded="false" aria-controls="visitPanel"></button>
+        <div id="visitPanel" hidden>
+          <div class="visit-card">
+            <ul id="visitCountries"></ul>
+            <p>Counted once per browser since December 31, 2026. Country is approximate. This counter does not store names or IP addresses.</p>
+          </div>
+        </div>
+      </div>
       <span>© 2026 Just Open Technologies Inc.</span>
     </div>
     <div class="footer-links">

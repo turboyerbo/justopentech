@@ -17,9 +17,14 @@ export default async (req, context) => {
   }
 
   const { blobs } = await store.list();
-  const names = new Intl.DisplayNames(["en"], { type: "region" });
-  const codes = [...new Set(blobs.map((b) => b.key.slice(0, 2)))].filter((c) => c !== "ZZ");
-  const countries = codes.map((c) => names.of(c)).sort((a, b) => a.localeCompare(b));
+  const tally = {};
+  for (const { key } of blobs) {
+    const code = key.slice(0, 2);
+    if (code !== "ZZ") tally[code] = (tally[code] || 0) + 1;
+  }
+  const countries = Object.entries(tally)
+    .map(([code, visitors]) => ({ code, visitors }))
+    .sort((a, b) => b.visitors - a.visitors || a.code.localeCompare(b.code));
   return Response.json({ visitors: blobs.length, countries }, { headers: { "cache-control": "no-store" } });
 };
 
