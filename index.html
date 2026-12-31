@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>JUSTOPEN.technologies</title>
-<meta name="description" content="Just Open Technologies — software and architecture, open by design." />
+<meta name="description" content="Just Open Technologies: software and architecture, open by design." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800;900&display=swap">
@@ -39,7 +39,7 @@
 
   /* ---- spin trigger ---- */
   .tech{
-    display: inline-flex; align-self: center;
+    display: block; width: 100%;
     background: none; border: 0; padding: 0; margin: 0;
     color: inherit; font: inherit; letter-spacing: inherit; text-align: left;
     cursor: pointer;
@@ -54,11 +54,11 @@
   }
 
   .lockup{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    /* always two lines, so JUSTOPEN. never moves whatever word lands */
+    display: block;
+    width: 100%;
     font-weight: 900;
-    font-size: clamp(2.6rem, 11.2vw, 9.5rem);
+    font-size: clamp(2.2rem, 11.2vw, 9.5rem);
     line-height: .96;
     letter-spacing: -.035em;
     background: none;
@@ -70,15 +70,15 @@
     text-align: left;
   }
 
-  .fixed-word{ white-space: nowrap; }
+  .fixed-word{ display: block; white-space: nowrap; }
 
   /* the slot: one line tall (plus a little room for descenders), clipped */
   .slot{
+    display: block;
     position: relative;
     overflow: hidden;
+    width: 100%;
     height: 1.18em;
-    align-self: center;
-    flex: 0 0 auto;
   }
   .reel{
     display: flex;
@@ -90,14 +90,6 @@
     line-height: 1.18em;
     white-space: nowrap;
     display: block;
-  }
-  .measure{
-    position: absolute;
-    visibility: hidden;
-    white-space: nowrap;
-    pointer-events: none;
-    left: -9999px;
-    top: 0;
   }
 
   /* ---- footer ---- */
@@ -116,7 +108,6 @@
   }
   .foot a{ color: var(--muted); text-decoration: none; }
   .foot a:hover, .foot a:focus-visible{ color: var(--ink); }
-  .foot-links{ display: flex; flex-wrap: wrap; gap: 12px 20px; }
 
   .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
@@ -131,18 +122,11 @@
   <main>
     <h1 class="lockup" id="lockup">
       <span class="fixed-word">JUSTOPEN.</span><button class="tech" id="tech" type="button" aria-label="Spin again"><span class="slot" id="slot" aria-hidden="true"><span class="reel" id="reel"></span></span></button><span class="visually-hidden" id="live" aria-live="polite"></span>
-      <span class="measure" id="measure"></span>
     </h1>
   </main>
 
   <footer class="foot">
-    <span>© 2026 Just Open Technologies Inc.</span>
-    <span class="foot-links">
-      <a href="/about">About</a>
-      <a href="/blog">Blog</a>
-      <a href="/legal">Legal</a>
-      <a href="mailto:yerbury@justopen.tech">yerbury@justopen.tech</a>
-    </span>
+    <a href="/about">© 2026 Just Open Technologies Inc.</a>
   </footer>
 </div>
 
@@ -166,8 +150,6 @@
 
   var btn = document.getElementById("tech");
   var reel = document.getElementById("reel");
-  var slot = document.getElementById("slot");
-  var measure = document.getElementById("measure");
   var live = document.getElementById("live");
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -200,21 +182,12 @@
     reel.appendChild(frag);
   }
 
-  function widthOf(word){
-    measure.textContent = word;
-    return Math.ceil(measure.getBoundingClientRect().width);
-  }
-
-  function sizeSlot(word, from){
-    var w = widthOf(word);
-    if (from) w = Math.max(w, widthOf(from));
-    slot.style.width = w + "px";
+  function measureReel(){
     stepH = reel.firstChild.getBoundingClientRect().height;
     distance = stepH * (list.length - 1);
   }
 
   function settle(){
-    if (current) slot.style.width = widthOf(current) + "px";
     reel.style.transform = "translate3d(0," + (-distance) + "px,0)";
     reel.style.filter = "none";
   }
@@ -225,7 +198,7 @@
     if (running) return;
     build(target, loops);
     reel.style.transform = "translate3d(0,0,0)";
-    sizeSlot(target, current);
+    measureReel();
     current = target;
     live.textContent = "JUSTOPEN. " + target;
     if (reduced){ settle(); return; }
@@ -246,14 +219,17 @@
 
   btn.addEventListener("click", function(){ spin(pickTarget(), 1, 2400); });
 
-  var rt;
+  // ignore height-only changes (a phone's address bar hiding) so a spin is not cut short
+  var rt, lastW = window.innerWidth;
   window.addEventListener("resize", function(){
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
     clearTimeout(rt);
     rt = setTimeout(function(){
       if (!current) return;
       cancelAnimationFrame(rafId);
       running = false;
-      sizeSlot(current);
+      measureReel();
       settle();
     }, 150);
   });
