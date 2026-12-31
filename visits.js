@@ -16,7 +16,7 @@
     return fetch("/api/visits").then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
       if (!d.visitors) return;
       btn.textContent = d.visitors.toLocaleString("en-CA");
-      btn.setAttribute("aria-label", btn.textContent + " visitors. Show countries");
+      btn.setAttribute("aria-label", "Visitors: " + btn.textContent + ". Show countries");
       d.countries.forEach(function(name){
         var li = document.createElement("li"); li.textContent = name; list.appendChild(li);
       });
