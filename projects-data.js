@@ -241,7 +241,7 @@ var SECTIONS = [
       {
         name: 'Just Open Build: AI Building Code Compliance App',
         sub:  'Just Open Technologies Inc. · 2026–Present · Toronto',
-        desc: 'Mobile-first app using AI vision and AR-guided measurement to verify staircase compliance against local building codes. OBC, NBC, QBC, NYC Bbl, RCNYS, IBC. Auto-detected jurisdiction. PDF compliance reports. 7-day free trial. Built by an OAA-licensed architect.',
+        desc: 'Mobile-first app using AI vision and AR-guided measurement to verify staircase compliance against local building codes. OBC, NBC, QBC, NYC Bbl, RCNYS, IBC. Auto-detected jurisdiction. PDF compliance reports. Built by an OAA-licensed architect.',
         images: [
           { thumb: P+'09__Cover_Software_Hero_16_9.png', full: P+'09__Cover_Software_Hero_16_9.png', cap: 'Just Open Build: AR-guided stair inspection' },
           // Upload: justopenbuild_app_screens.jpg           → app screenshots / UI
