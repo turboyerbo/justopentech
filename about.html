@@ -41,6 +41,9 @@
     .link:hover { opacity: 0.75; }
     hr { border: none; border-top: 1px solid rgba(255,255,255,0.15); margin: 2.5rem 0; }
     .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin-top: 1rem; }
+    .person { display: grid; grid-template-columns: 128px 1fr; gap: 1.6rem; align-items: start; }
+    .photo { display: block; width: 100%; height: auto; }
+    @media (max-width: 560px) { .person { grid-template-columns: 1fr; } .photo { width: 128px; } }
     .person h3 { font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.4rem; }
     .person .role { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 0.8rem; }
     .person p { font-size: 0.9rem; }
@@ -48,6 +51,11 @@
     footer { background: #001e6e; color: rgba(255,255,255,0.55); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 1.6rem 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
     footer a { color: rgba(255,255,255,0.55); text-decoration: none; transition: color 0.15s; }
     footer a:hover { color: #fff; }
+    .foot-left { position: relative; display: flex; align-items: center; gap: 1.2rem; }
+    #visits { font: inherit; letter-spacing: inherit; color: #fff; background: none; border: 0; padding: 0.3rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.3em; }
+    #visits:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+    #visitCountries { position: absolute; left: 0; bottom: calc(100% + 0.6rem); min-width: 190px; max-height: 50vh; overflow-y: auto; list-style: none; background: #fff; color: #002FA7; padding: 0.8rem 1.1rem; line-height: 2; box-shadow: 0 8px 32px rgba(0,0,0,0.18); z-index: 50; }
+    [hidden] { display: none !important; }
     .footer-links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
   </style>
 </head>
@@ -66,8 +74,7 @@
         <a href="https://justopenarch.com" target="_blank" rel="noopener" role="menuitem">
           Just Open Arch
         </a>
-        <a href="/about" role="menuitem">About</a>
-        <a href="/legal" role="menuitem">Legal</a>
+        <a href="https://veggiespark.com" target="_blank" rel="noopener" role="menuitem">Just Open Veggies</a>
       </div>
     </div>
   </nav>
@@ -124,11 +131,14 @@
       <h2>The Team</h2>
       <div class="people">
         <div class="person">
+          <img class="photo" src="/Images/jordan-yerbury.jpg" width="480" height="600" alt="Jordan Yerbury" />
+          <div>
           <h3>Jordan Yerbury</h3>
           <div class="role">Director, Toronto, Canada</div>
           <p>Jordan is a licensed architect with the Ontario Association of Architects (OAA). He holds a Master of Science in Architecture from Delft University of Technology and a Bachelor of Architectural Studies from Carleton University. His career spans firms including Hariri Pontarini Architects, CORE Architects, and NORR, as well as Siemens, where he worked as a software UI/UX developer.</p>
           <p>He has contributed to design and delivery at many scales, from furniture, software, web design, and photoshoot sets to skyscrapers, casinos, luxury hotels, hospitals, universities, mixed-use residential, and more.</p>
-          <p class="downloads"><a class="link" href="/Jordan_Yerbury_CV.pdf" download>Download CV</a> <a class="link" href="/Jordan_Yerbury_Portfolio_Selected_Works.pdf" download>Download Portfolio</a></p>
+          <p class="downloads"><a class="link" href="/Jordan_Yerbury_CV.pdf" download>Download CV</a> <a class="link" href="/Jordan_Yerbury_Portfolio_Selected_Works.pdf" download>Download Portfolio</a> <a class="link" href="https://www.linkedin.com/in/jyerbury" target="_blank" rel="noopener">Connect on LinkedIn</a></p>
+          </div>
         </div>
 
       </div>
@@ -136,7 +146,11 @@
   </main>
 
   <footer>
-    <span>© 2026 Just Open Technologies Inc.</span>
+    <div class="foot-left">
+      <button id="visits" type="button" title="Visitors" aria-expanded="false" aria-controls="visitCountries" hidden></button>
+      <ul id="visitCountries" aria-label="Countries that have visited" hidden></ul>
+      <span>© 2026 Just Open Technologies Inc.</span>
+    </div>
     <div class="footer-links">
       <a href="/about">About</a>
       <a href="/legal">Legal</a>
@@ -144,5 +158,6 @@
     </div>
   </footer>
 
+<script src="/visits.js" defer></script>
 </body>
 </html>
